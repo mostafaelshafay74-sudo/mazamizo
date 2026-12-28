@@ -284,7 +284,7 @@ th:first-child,td:first-child{text-align:start}
 
       <div class="chat-wrap" id="chatWrap"></div>
 
-      <div class="chat-chips" id="aiQuickChips"></div>
+      <div class="chat-chips hidden" id="aiQuickChips"></div>
 
       <div class="chat-bar">
         <button type="button" class="sq-btn" id="photoBtn" title="Scan receipt">📷</button>
@@ -326,6 +326,17 @@ th:first-child,td:first-child{text-align:start}
       </div>
       <button type="button" class="btn btn-soft" id="clearKeyBtn" style="margin-top:8px"></button>
       <div class="tiny" id="keyTestStatus" style="margin-top:8px"></div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+        <div class="card-title" id="lblGroqTitle" style="font-size:.86rem"></div>
+        <p class="tiny" id="lblGroqDesc" style="margin:3px 0 6px;line-height:1.45"></p>
+        <input id="groqKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-... or gsk_...">
+        <div class="two" style="margin-top:8px">
+          <button type="button" class="btn btn-primary" id="saveGroqBtn" style="margin-top:0"></button>
+          <button type="button" class="btn btn-soft" id="testGroqBtn"></button>
+        </div>
+        <button type="button" class="btn btn-soft" id="clearGroqBtn" style="margin-top:8px"></button>
+        <div class="tiny" id="groqTestStatus" style="margin-top:8px"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -531,6 +542,7 @@ th:first-child,td:first-child{text-align:start}
       items: [],   // { id, date, cat, amt, note }
       customCats: [], // { id, icon, ar, en } auto-created by AI
       apiKey: '',
+      groqKey: '',
       lastBackupAt: '',
       firstUsedAt: todayISO(),
       backupSnoozeUntil: '',
@@ -550,6 +562,7 @@ th:first-child,td:first-child{text-align:start}
         { id: 't2', date: `${m}-15`, amt: 6000, note: 'تحويل إضافي (Top-up)' }
       ],
       apiKey: state.apiKey || '',
+      groqKey: state.groqKey || '',
       isSample: true,
       items: [
         { id: 's1', date: `${m}-02`, cat: 'groceries', amt: 2450, note: 'كارفور / Carrefour' },
@@ -652,15 +665,16 @@ th:first-child,td:first-child{text-align:start}
     $('lblPerDay').textContent = t('perDay');
     $('aiBannerTitle').textContent = t('aiBannerTitle');
     $('aiBannerSub').textContent = t('aiBannerSub');
-    $('aiModeBadge').textContent = state.apiKey ? t('aiOn') : t('aiOff');
-    $('aiModeBadge').className = 'badge' + (state.apiKey ? '' : ' warn');
+    const hasAnyAi = Boolean(state.apiKey || state.groqKey);
+    $('aiModeBadge').textContent = hasAnyAi ? t('aiOn') : t('aiOff');
+    $('aiModeBadge').className = 'badge' + (hasAnyAi ? '' : ' warn');
     $('lblWhere').textContent = t('where');
     $('lblEntries').textContent = t('entries');
     $('txSearch').placeholder = t('searchPh');
     $('aiTitle').textContent = t('aiTitle');
     $('clearChatBtn').textContent = t('clearChat');
     $('aiInput').placeholder = t('aiInputPh');
-    $('aiStatusLine').textContent = state.apiKey ? t('aiReady') : t('aiOfflineHint');
+    $('aiStatusLine').textContent = (state.apiKey && state.groqKey) ? (state.lang === 'en' ? 'Connected: Gemini + Backup AI · Keys stay on your phone' : 'متصل بـ Gemini + احتياطي AI · المفاتيح محفوظة على جهازك فقط') : state.apiKey ? t('aiReady') : state.groqKey ? (state.lang === 'en' ? 'Connected: Backup AI (text only) · Key stays on your phone' : 'متصل بـ Backup AI (نص فقط) · المفتاح محفوظ على جهازك فقط') : t('aiOfflineHint');
     $('lblAllMonths').textContent = t('allMonths');
     $('lblTotalsByCat').textContent = t('totalsByCat');
     $('lblAiKeyTitle').textContent = t('aiKeyTitle');
@@ -669,6 +683,11 @@ th:first-child,td:first-child{text-align:start}
     $('saveKeyBtn').textContent = t('saveKey');
     $('testKeyBtn').textContent = state.lang === 'en' ? 'Test key' : 'اختبار المفتاح';
     $('clearKeyBtn').textContent = t('clearKey');
+    $('lblGroqTitle').textContent = state.lang === 'en' ? 'Backup AI Key — OpenRouter or Groq (Optional)' : 'مفتاح احتياطي — OpenRouter أو Groq (اختياري)';
+    $('lblGroqDesc').textContent = state.lang === 'en' ? 'If Gemini is busy or slow, text chat auto-switches to OpenRouter (sk-or-...) or Groq (gsk_...). Free OpenRouter key at openrouter.ai/keys.' : 'إذا كان Gemini مشغولاً أو بطيئاً، ينتقل الشات تلقائياً إلى OpenRouter أو Groq. مفتاح مجاني من openrouter.ai/keys.';
+    $('saveGroqBtn').textContent = state.lang === 'en' ? 'Save backup' : 'حفظ الاحتياطي';
+    $('testGroqBtn').textContent = state.lang === 'en' ? 'Test backup' : 'اختبار الاحتياطي';
+    $('clearGroqBtn').textContent = state.lang === 'en' ? 'Clear backup' : 'مسح الاحتياطي';
     $('lblBudgetSettings').textContent = t('budgetSettings');
     $('lblDefaultBudget').textContent = t('defaultBudget');
     $('saveDefaultBudgetBtn').textContent = t('saveBudget');
@@ -711,7 +730,7 @@ th:first-child,td:first-child{text-align:start}
     if (tab === 'home') renderHome();
     if (tab === 'ai') renderChat();
     if (tab === 'history') renderHistory();
-    if (tab === 'settings') $('apiKeyInput').value = state.apiKey || '';
+    if (tab === 'settings') { $('apiKeyInput').value = state.apiKey || ''; $('groqKeyInput').value = state.groqKey || ''; }
     if (tab === 'settings') { $('defaultBudgetInput').value = state.defaultBudget || ''; renderBackupReminder(); }
     $('fabAddBtn').classList.toggle('hidden', tab === 'ai' || tab === 'settings');
   }
@@ -955,12 +974,12 @@ Current context: ${JSON.stringify(ctx)}`;
     const parts = [{ text: sys + '\nUser message: ' + (userText || 'Read this receipt and extract total EGP expense.') }];
     if (imageBase64) parts.push({ inline_data: { mime_type: mimeType, data: imageBase64 } });
 
-    const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+    const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
     let data = null, lastErr = '';
     for (const model of GEMINI_MODELS) {
       try {
         const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 9000);
+        const tid = setTimeout(() => ctrl.abort(), 18000);
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1014,6 +1033,88 @@ Current context: ${JSON.stringify(ctx)}`;
     return { reply: String(parsed.reply || ''), items, topups };
   }
 
+  function parseAiPayload(raw) {
+    const parsed = JSON.parse(String(raw || '{}').replace(/^```json\s*|\s*```$/g, '').trim());
+    const existingIds = new Set(allCats().map(c => c.id));
+    const items = Array.isArray(parsed.items)
+      ? parsed.items.filter(x => Number(x.amt) > 0).map(x => {
+        const slug = String(x.cat || '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'other';
+        let cat = existingIds.has(slug) ? slug : 'other';
+        let newCat = null;
+        if (!existingIds.has(slug) && slug !== 'other' && (x.catAr || x.catEn)) {
+          cat = slug;
+          newCat = {
+            id: slug,
+            icon: String(x.catIcon || '🏷️').slice(0, 4),
+            ar: String(x.catAr || x.catEn).trim(),
+            en: String(x.catEn || x.catAr).trim()
+          };
+        }
+        return { amt: Number(x.amt), cat, newCat, note: String(x.note || ''), date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : todayISO() };
+      })
+      : [];
+    const topups = Array.isArray(parsed.topups)
+      ? parsed.topups.filter(x => Number(x.amt) > 0).map(x => ({
+        amt: Number(x.amt),
+        note: String(x.note || ''),
+        date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : todayISO()
+      }))
+      : [];
+    return { reply: String(parsed.reply || ''), items, topups };
+  }
+
+  async function callGroq(userText) {
+    const list = monthItems(activeMonth);
+    const rec = monthBudget(activeMonth);
+    const spent = list.reduce((s, i) => s + Number(i.amt || 0), 0);
+    const sums = {};
+    list.forEach(i => { sums[i.cat] = (sums[i.cat] || 0) + Number(i.amt || 0); });
+    const ctx = {
+      month: activeMonth, today: todayISO(), currency: 'EGP',
+      receivedThisMonth: rec, spentThisMonth: spent, walletBalance: walletBalance(),
+      totalReceivedAllTime: totalReceivedAll(), byCategory: sums,
+      existingCategories: allCats().map(c => ({ id: c.id, ar: c.ar, en: c.en }))
+    };
+    const sys = `You are a warm, friendly personal expense assistant built specially for Mazamizo (her husband Mostafa sends her money in EGP). Address her warmly as Mazamizo occasionally without overdoing it. Reply in ${state.lang === 'en' ? 'English' : 'friendly Egyptian Arabic'}.
+Prefer reusing an existing category id from existingCategories. Only if an expense doesn't fit, create a clean lowercase slug for "cat" and include "catIcon", "catAr", "catEn".
+If the user received money / a transfer / top-up, put it in "topups".
+Return ONLY valid JSON with shape:
+{"reply":"short helpful reply","topups":[{"amt":number,"note":"short description","date":"YYYY-MM-DD"}],"items":[{"amt":number,"cat":"slug","catIcon":"optional emoji","catAr":"optional","catEn":"optional","note":"short description","date":"YYYY-MM-DD"}]}
+Current context: ${JSON.stringify(ctx)}`;
+
+    const isOR = state.groqKey.startsWith('sk-or-');
+    const endpoint = isOR ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.groq.com/openai/v1/chat/completions';
+    const providerName = isOR ? 'OpenRouter' : 'Groq';
+    const GROQ_MODELS = isOR
+      ? ['openrouter/free', 'meta-llama/llama-3.3-70b-instruct:free', 'google/gemma-3-27b-it:free']
+      : ['llama-3.3-70b-versatile', 'qwen/qwen3-32b', 'openai/gpt-oss-120b'];
+    let lastErr = '';
+    for (const model of GROQ_MODELS) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 12000);
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + state.groqKey },
+          signal: ctrl.signal,
+          body: JSON.stringify({
+            model,
+            response_format: { type: 'json_object' },
+            messages: [{ role: 'system', content: sys }, { role: 'user', content: userText }]
+          })
+        }).finally(() => clearTimeout(tid));
+        if (res.ok) {
+          const data = await res.json();
+          const raw = data?.choices?.[0]?.message?.content || '{}';
+          return parseAiPayload(raw);
+        }
+        let msg = ''; try { const e = await res.json(); msg = e?.error?.message || ''; } catch (_) {}
+        lastErr = `${providerName} ${res.status} (${model})${msg ? ': ' + msg.slice(0, 100) : ''}`;
+      } catch (e) { lastErr = e?.message || 'Groq network error'; }
+    }
+    throw new Error(lastErr || 'Groq unavailable');
+  }
+
   async function handleAiSend(imgB64 = null, mime = 'image/jpeg') {
     const text = $('aiInput').value.trim();
     if (!text && !imgB64) return;
@@ -1027,21 +1128,32 @@ Current context: ${JSON.stringify(ctx)}`;
       try {
         result = await callGemini(text, imgB64, mime);
       } catch (err) {
-        const detail = String(err?.message || '').slice(0, 140);
-        if (imgB64) {
-          result = {
-            reply: state.lang === 'en'
-              ? `Could not read receipt (${detail || 'API error'}).`
-              : `تعذّر قراءة الصورة (${detail || 'خطأ في الاتصال'}).`,
-            items: [],
-            topups: []
-          };
+        if (!imgB64 && state.groqKey) {
+          try {
+            result = await callGroq(text);
+          } catch (_) {
+            result = localSmartParse(text);
+          }
         } else {
-          const fallback = localSmartParse(text);
-          fallback.reply += `
-⚠️ (${detail})`;
-          result = fallback;
+          const rawD = String(err?.message || '');
+          const detail = /abort|timeout/i.test(rawD) ? (state.lang === 'en' ? 'Response took too long—please try again' : 'الرد أخذ وقتاً طويلاً—جربي مرة ثانية') : /503|overload|high demand/i.test(rawD) ? (state.lang === 'en' ? 'AI is busy right now—try again in a moment' : 'الذكاء الاصطناعي مشغول لحظة—جربي بعد ثوانٍ') : rawD.slice(0, 140);
+          if (imgB64) {
+            result = {
+              reply: state.lang === 'en' ? `Could not read receipt (${detail || 'API error'}).` : `تعذّر قراءة الصورة (${detail || 'خطأ في الاتصال'}).`,
+              items: [], topups: []
+            };
+          } else {
+            const fallback = localSmartParse(text);
+            fallback.reply += '\n⚠️ (' + detail + ')';
+            result = fallback;
+          }
         }
+      }
+    } else if (!imgB64 && state.groqKey) {
+      try {
+        result = await callGroq(text);
+      } catch (_) {
+        result = localSmartParse(text);
       }
     } else {
       result = imgB64
@@ -1206,12 +1318,12 @@ Current context: ${JSON.stringify(ctx)}`;
     if (!k) { $('keyTestStatus').textContent = state.lang === 'en' ? 'Paste your key first.' : 'الصقي المفتاح أولاً.'; return; }
     state.apiKey = k; await persistState(); applyLang();
     $('keyTestStatus').textContent = state.lang === 'en' ? 'Testing...' : 'جاري الاختبار...';
-    const models = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+    const models = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
     let lastErr = '';
     for (const model of models) {
       try {
         const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 8000);
+        const tid = setTimeout(() => ctrl.abort(), 15000);
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(k)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1230,6 +1342,52 @@ Current context: ${JSON.stringify(ctx)}`;
     $('keyTestStatus').style.color = 'var(--bad)';
     $('keyTestStatus').textContent = `❌ ${lastErr}`;
   });
+  $('saveGroqBtn').addEventListener('click', async () => {
+    state.groqKey = $('groqKeyInput').value.trim();
+    await persistState(); applyLang();
+    $('groqTestStatus').style.color = '';
+    $('groqTestStatus').textContent = state.groqKey ? (state.lang === 'en' ? 'Backup key saved locally on this phone.' : 'تم حفظ المفتاح الاحتياطي على هذا الهاتف فقط.') : '';
+    toast(t('save'));
+  });
+  $('testGroqBtn').addEventListener('click', async () => {
+    const k = $('groqKeyInput').value.trim() || state.groqKey;
+    if (!k) { $('groqTestStatus').textContent = state.lang === 'en' ? 'Paste your Groq key first.' : 'الصقي مفتاح Groq أولاً.'; return; }
+    state.groqKey = k; await persistState(); applyLang();
+    $('groqTestStatus').style.color = '';
+    $('groqTestStatus').textContent = state.lang === 'en' ? 'Testing backup key...' : 'جاري اختبار المفتاح الاحتياطي...';
+    const isOR = k.startsWith('sk-or-');
+    const endpoint = isOR ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.groq.com/openai/v1/chat/completions';
+    const providerName = isOR ? 'OpenRouter' : 'Groq';
+    const models = isOR
+      ? ['openrouter/free', 'meta-llama/llama-3.3-70b-instruct:free', 'google/gemma-3-27b-it:free']
+      : ['llama-3.3-70b-versatile', 'qwen/qwen3-32b', 'openai/gpt-oss-120b'];
+    let lastErr = '';
+    for (const model of models) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 10000);
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + k },
+          signal: ctrl.signal,
+          body: JSON.stringify({ model, messages: [{ role: 'user', content: 'Reply OK' }] })
+        }).finally(() => clearTimeout(tid));
+        if (res.ok) {
+          $('groqTestStatus').style.color = 'var(--ok)';
+          $('groqTestStatus').textContent = state.lang === 'en' ? `✅ Working! Connected to ${model}` : `✅ يعمل بنجاح! متصل بـ ${model}`;
+          return;
+        }
+        let msg = ''; try { const e = await res.json(); msg = e?.error?.message || ''; } catch (_) {}
+        lastErr = `${providerName} ${res.status} (${model})${msg ? ': ' + msg.slice(0, 120) : ''}`;
+      } catch (e) { lastErr = e?.message || 'Network error'; }
+    }
+    $('groqTestStatus').style.color = 'var(--bad)';
+    $('groqTestStatus').textContent = `❌ ${lastErr}`;
+  });
+  $('clearGroqBtn').addEventListener('click', async () => {
+    state.groqKey = ''; $('groqKeyInput').value = ''; await persistState(); applyLang(); $('groqTestStatus').textContent = '';
+    toast(t('del'));
+  });
   $('clearKeyBtn').addEventListener('click', async () => {
     state.apiKey = ''; $('apiKeyInput').value = ''; await persistState(); applyLang(); $('keyTestStatus').textContent = '';
   });
@@ -1239,8 +1397,8 @@ Current context: ${JSON.stringify(ctx)}`;
   });
 
   $('clearSampleBtn').addEventListener('click', () => openConfirm(t('clearSample'), t('eraseConfirmMsg'), async () => {
-    const keepLang = state.lang, keepKey = state.apiKey, keepTheme = state.theme;
-    state = defaultState(); state.lang = keepLang; state.apiKey = keepKey; state.theme = keepTheme; state.defaultBudget = 0;
+    const keepLang = state.lang, keepKey = state.apiKey, keepGroq = state.groqKey, keepTheme = state.theme;
+    state = defaultState(); state.lang = keepLang; state.apiKey = keepKey; state.groqKey = keepGroq; state.theme = keepTheme; state.defaultBudget = 0;
     await persistState(); applyLang(); renderHome(); renderHistory();
   }));
   $('loadSampleBtn').addEventListener('click', async () => { state = buildSample(); await persistState(); applyLang(); renderHome(); renderHistory(); toast(t('loadSample')); });
@@ -1278,7 +1436,7 @@ Current context: ${JSON.stringify(ctx)}`;
     state.lastBackupAt = todayISO();
     state.backupSnoozeUntil = '';
     await persistState();
-    const safeCopy = { ...state, apiKey: '' }; // Never leak API key in exported backup!
+    const safeCopy = { ...state, apiKey: '', groqKey: '' }; // Never leak API keys in exported backup!
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(safeCopy, null, 2)], { type: 'application/json' }));
     a.download = `mazamizo-money-backup-${todayISO()}.json`; a.click();
@@ -1300,8 +1458,8 @@ Current context: ${JSON.stringify(ctx)}`;
     try {
       const parsed = JSON.parse(await f.text());
       if (!Array.isArray(parsed.items)) throw 0;
-      const keepKey = state.apiKey;
-      state = { ...defaultState(), ...parsed, apiKey: keepKey || parsed.apiKey || '' };
+      const keepKey = state.apiKey, keepGroq = state.groqKey;
+      state = { ...defaultState(), ...parsed, apiKey: keepKey || parsed.apiKey || '', groqKey: keepGroq || parsed.groqKey || '' };
       await persistState(); applyLang(); renderHome(); renderHistory(); toast(t('save'));
     } catch (_) { toast('Invalid file'); }
   });
