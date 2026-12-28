@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mazamizo money</title>
+<meta name="theme-color" content="#f8f6f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mazamizo money">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<style>
+:root{
+  --bg:#f8f6f1; --surface:#ffffff; --surface-2:#f2eee6; --ink:#132038; --mute:#5a6578;
+  --line:#e2ddd2; --accent:#142645; --accent-2:#a87b23; --accent-soft:#ebe5d6; --on:#ffffff;
+  --ok:#0f766e; --ok-soft:#ccfbf1; --warn:#b45309; --warn-soft:#fef3c7; --bad:#b91c1c; --bad-soft:#fee2e2;
+  --shadow:0 2px 6px rgba(19,32,56,.06),0 10px 26px rgba(20,38,69,.07);
+  --radius:18px; color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#0b1322; --surface:#121e35; --surface-2:#192844; --ink:#f5f1e8; --mute:#9aa6ba;
+  --line:#273855; --accent:#e0b250; --accent-2:#5e81bc; --accent-soft:#1d2e4c; --on:#0b1322;
+  --ok:#2dd4bf; --ok-soft:#123734; --warn:#fbbf24; --warn-soft:#3a2807; --bad:#f87171; --bad-soft:#3f1414;
+  --shadow:0 2px 8px rgba(0,0,0,.38),0 10px 26px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter","Segoe UI",system-ui,-apple-system,Tahoma,sans-serif}
+body{min-height:100vh;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.num{font-variant-numeric:tabular-nums}
+.app{width:100%;max-width:760px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 24px max(14px,env(safe-area-inset-left))}
+@media all and (display-mode:standalone) and (max-width:679px){.app{padding-top:max(54px,calc(env(safe-area-inset-top) + 12px))}}
+
+/* Header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;display:grid;place-items:center;flex:0 0 auto;font-size:1.15rem;box-shadow:0 4px 12px rgba(20,38,69,.32)}
+.brand h1{font-size:1.1rem;font-weight:800;margin:0;line-height:1.15}
+.brand span{display:block;font-size:.72rem;color:var(--mute);font-weight:500;line-height:1.25}
+.top-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.pill-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 10px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap;min-height:36px}
+.pill-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Tabs (sticky frosted bottom bar on mobile, top bar on desktop) */
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px;box-shadow:var(--shadow)}
+.tabs button{border:0;background:transparent;color:var(--mute);font:inherit;font-weight:600;padding:8px 4px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden}
+.tabs button svg{width:19px;height:19px;flex:0 0 auto}
+.tabs button .tab-label{font-size:.74rem;line-height:1}
+.tabs button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+@media(max-width:679px){
+  .tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;
+    border-radius:18px 18px 0 0;border-left:0;border-right:0;border-bottom:0;
+    padding:6px 8px calc(8px + env(safe-area-inset-bottom));
+    background:color-mix(in srgb,var(--surface) 92%,transparent);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 -4px 20px rgba(0,0,0,.08);
+  }
+  .tabs button{flex-direction:column;gap:3px;min-height:48px}
+}
+@media(min-width:680px){
+  body{padding-bottom:32px}
+  .tabs button .tab-label{font-size:.86rem}
+}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow);min-width:0;max-width:100%;overflow:hidden}
+.card + .card{margin-top:12px}
+.card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;margin-bottom:10px}
+.card-title{font-size:.94rem;font-weight:700;margin:0}
+.muted{color:var(--mute);font-size:.84rem}
+.tiny{color:var(--mute);font-size:.75rem}
+
+/* Banner */
+.banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);margin-bottom:12px;font-size:.82rem}
+.banner button{border:0;background:var(--accent);color:var(--on);border-radius:8px;padding:6px 10px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* Month bar */
+.month-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.month-bar input[type="month"]{border:0;background:transparent;font:inherit;font-weight:700;color:var(--ink);text-align:center;flex:1;min-width:0;font-size:16px;padding:4px 2px}
+
+/* Hero card */
+.hero{background:linear-gradient(140deg,#0f1f3a 0%,#1d345c 62%,#8b671e 100%);color:#fff;border:0}
+.hero .muted,.hero .tiny{color:rgba(255,255,255,.84)}
+.hero-amt{font-size:clamp(1.85rem,7.5vw,2.4rem);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:4px 0 6px}
+.hero-btn{border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.16);color:#fff;border-radius:9px;padding:5px 10px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+.hero-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.24);overflow:hidden;margin:10px 0 8px}
+.hero-fill{height:100%;border-radius:999px;background:#f3c969;transition:width .25s ease}
+.hero-fill.over{background:#fca5a5}
+.hero-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.hero-kpi{background:rgba(255,255,255,.14);border-radius:12px;padding:8px 9px;min-width:0}
+.hero-kpi span{display:block;font-size:.7rem;color:rgba(255,255,255,.82);margin-bottom:2px}
+.hero-kpi b{display:block;font-size:.9rem;font-weight:700;white-space:nowrap}
+
+/* Inputs & buttons */
+label{display:block;font-size:.78rem;font-weight:600;color:var(--mute);margin-top:10px;margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;outline:none;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);background:var(--surface)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.btn{width:100%;border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;margin-top:10px}
+.btn-soft{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.btn-danger{background:var(--bad-soft);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 25%,transparent)}
+
+/* Category icon tiles & rows */
+.cat-ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;font-size:1.05rem;background:var(--surface-2);border:1px solid var(--line)}
+.cat-ico.sm{width:28px;height:28px;border-radius:8px;font-size:.9rem}
+.cat-item{padding:8px 0;border-bottom:1px solid var(--line)}
+.cat-item:last-child{border-bottom:0}
+.cat-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;font-size:.86rem;margin-bottom:5px}
+.cat-track{height:7px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.cat-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.list-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.list-row:last-child{border-bottom:0}
+.row-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.row-main{min-width:0;flex:1}
+.row-title{font-weight:700;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-sub{font-size:.76rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-right{text-align:end;flex:0 0 auto}
+.row-amt{font-weight:800;font-size:.9rem}
+.row-actions{display:flex;gap:4px;margin-top:4px;justify-content:flex-end}
+.mini-btn{border:1px solid var(--line);background:var(--surface-2);color:var(--mute);border-radius:7px;padding:3px 8px;font-size:.72rem;font-weight:600;cursor:pointer}
+.mini-btn.del:hover{color:var(--bad);border-color:var(--bad)}
+
+/* AI Chat */
+.chat-wrap{display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:52vh;overflow-y:auto;padding:4px 2px}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:.9rem;line-height:1.45;word-break:break-word}
+.msg.ai{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line);border-start-start-radius:4px}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-start-end-radius:4px}
+.pending-list{margin-top:8px;display:grid;gap:6px}
+.pending-item{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem;color:var(--ink)}
+.chat-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:6px 10px;border-radius:999px;font:inherit;font-size:.76rem;font-weight:600;cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chat-bar{display:flex;align-items:flex-end;gap:6px;margin-top:8px}
+.chat-bar textarea{flex:1;height:48px;min-height:48px;max-height:110px;line-height:1.4;resize:none;padding:11px 12px;overflow-y:auto}
+.sq-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:0 0 auto;font-size:1.15rem}
+.sq-btn.send{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border:0}
+.sq-btn.rec{background:var(--bad);color:#fff;border:0;animation:pulse 1.1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
+
+/* FAB */
+.fab{position:fixed;inset-inline-end:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:42;width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;display:grid;place-items:center;cursor:pointer;font-size:1.4rem;box-shadow:0 6px 20px rgba(20,38,69,.38)}
+@media(min-width:680px){.fab{bottom:24px;inset-inline-end:24px}}
+
+/* Modal & Toast */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.52);display:none;align-items:flex-end;justify-content:center;padding:0;z-index:50}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:520px;max-height:92vh;overflow-y:auto}
+@media(min-width:680px){.modal-backdrop{align-items:center;padding:16px}.modal{border-radius:18px;padding:18px}}
+.modal h3{margin:0 0 8px;font-size:1.05rem}
+.modal-actions{display:flex;gap:8px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.82rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:700;background:var(--ok-soft);color:var(--ok);white-space:nowrap;flex:0 0 auto}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+th:first-child,td:first-child{text-align:start}
+.empty{text-align:center;color:var(--mute);padding:18px 8px;font-size:.86rem}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">✨</div>
+      <div>
+        <h1 id="appTitle">Mazamizo money</h1>
+        <span id="appSubtitle">مساعد المصاريف بالذكاء الاصطناعي · جنيه مصري</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="pill-btn" id="langBtn">EN</button>
+      <button type="button" class="pill-btn" id="themeBtn" aria-label="Theme">🌙</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Main navigation">
+    <button type="button" data-tab="home" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span class="tab-label" data-i18n="tabHome">الرئيسية</span>
+    </button>
+    <button type="button" data-tab="ai" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+      <span class="tab-label" data-i18n="tabAi">المساعد</span>
+    </button>
+    <button type="button" data-tab="history" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>
+      <span class="tab-label" data-i18n="tabHistory">السجل</span>
+    </button>
+    <button type="button" data-tab="settings" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="tab-label" data-i18n="tabSettings">الإعدادات</span>
+    </button>
+  </nav>
+
+  <button type="button" class="fab" id="fabAddBtn" aria-label="Quick add">+</button>
+
+  <div id="sampleBanner" class="banner hidden">
+    <span id="sampleBannerText"></span>
+    <button type="button" id="clearSampleBtn"></button>
+  </div>
+
+  <div id="backupBanner" class="banner hidden" style="background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 35%,transparent)">
+    <span id="backupBannerText"></span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" id="backupNowBtn"></button>
+      <button type="button" id="backupLaterBtn" style="background:var(--surface);color:var(--ink);border:1px solid var(--line)"></button>
+    </div>
+  </div>
+
+  <!-- TAB: HOME -->
+  <section id="tab-home">
+    <div class="month-bar">
+      <button type="button" class="pill-btn" id="prevMonth">‹</button>
+      <input type="month" id="monthPicker" aria-label="Month">
+      <button type="button" class="pill-btn" id="nextMonth">›</button>
+    </div>
+
+    <div class="card hero">
+      <div class="card-head" style="margin-bottom:2px">
+        <span class="muted" id="lblLeft" style="font-weight:700"></span>
+        <button type="button" class="hero-btn" id="editBudgetBtn"></button>
+      </div>
+      <div class="hero-amt num" id="leftAmt">0</div>
+      <div class="tiny" id="heroSub"></div>
+      <div class="hero-bar"><div class="hero-fill" id="heroFill" style="width:0%"></div></div>
+      <div class="hero-kpis">
+        <div class="hero-kpi"><span id="lblReceived"></span><b class="num" id="kpiReceived">0</b></div>
+        <div class="hero-kpi"><span id="lblSpent"></span><b class="num" id="kpiSpent">0</b></div>
+        <div class="hero-kpi"><span id="lblPerDay"></span><b class="num" id="kpiPerDay">0</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:12px 14px;cursor:pointer" id="aiQuickBanner">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <span class="cat-ico" style="background:var(--accent-soft);border:0">✨</span>
+          <div style="min-width:0">
+            <div style="font-weight:700;font-size:.88rem" id="aiBannerTitle"></div>
+            <div class="tiny" id="aiBannerSub"></div>
+          </div>
+        </div>
+        <span class="badge" id="aiModeBadge"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title" id="lblWhere"></h2>
+      </div>
+      <div id="catBreakdown"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title" id="lblEntries"></h2>
+        <span class="tiny num" id="txCount"></span>
+      </div>
+      <div class="two" style="margin-bottom:8px">
+        <input id="txSearch" type="search">
+        <select id="txFilterCat"></select>
+      </div>
+      <div id="txList"></div>
+    </div>
+  </section>
+
+  <!-- TAB: AI ASSISTANT -->
+  <section id="tab-ai" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title" id="aiTitle"></h2>
+          <div class="tiny" id="aiStatusLine"></div>
+        </div>
+        <button type="button" class="pill-btn" id="clearChatBtn"></button>
+      </div>
+
+      <div class="chat-wrap" id="chatWrap"></div>
+
+      <div class="chat-chips" id="aiQuickChips"></div>
+
+      <div class="chat-bar">
+        <button type="button" class="sq-btn" id="photoBtn" title="Scan receipt">📷</button>
+        <input type="file" id="receiptInput" accept="image/*" hidden>
+        <button type="button" class="sq-btn" id="voiceBtn" title="Voice input">🎤</button>
+        <textarea id="aiInput" rows="1"></textarea>
+        <button type="button" class="sq-btn send" id="aiSendBtn" aria-label="Send">➤</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: HISTORY -->
+  <section id="tab-history" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title" id="lblAllMonths"></h2>
+        <button type="button" class="pill-btn" id="exportCsvBtn">CSV</button>
+      </div>
+      <div class="scroll"><table id="historyTable"></table></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title" id="lblTotalsByCat"></h2>
+      </div>
+      <div id="allTimeCats"></div>
+    </div>
+  </section>
+
+  <!-- TAB: SETTINGS -->
+  <section id="tab-settings" class="hidden">
+    <div class="card">
+      <h2 class="card-title" id="lblAiKeyTitle"></h2>
+      <p class="tiny" id="lblAiKeyDesc" style="margin:4px 0 8px;line-height:1.5"></p>
+      <label for="apiKeyInput" id="lblApiKey"></label>
+      <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste Gemini API key...">
+      <div class="two" style="margin-top:8px">
+        <button type="button" class="btn btn-primary" id="saveKeyBtn" style="margin-top:0"></button>
+        <button type="button" class="btn btn-soft" id="testKeyBtn"></button>
+      </div>
+      <button type="button" class="btn btn-soft" id="clearKeyBtn" style="margin-top:8px"></button>
+      <div class="tiny" id="keyTestStatus" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title" id="lblBudgetSettings"></h2>
+      <label for="defaultBudgetInput" id="lblDefaultBudget"></label>
+      <input id="defaultBudgetInput" type="number" min="0" step="1" inputmode="decimal" placeholder="15000">
+      <button type="button" class="btn btn-soft" id="saveDefaultBudgetBtn" style="margin-top:8px"></button>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title" id="lblBackupTitle"></h2>
+      <p class="tiny" id="lblBackupDesc" style="margin:4px 0 10px"></p>
+      <div class="tiny" id="lastBackupStatus" style="margin-bottom:8px;font-weight:600"></div>
+      <button type="button" class="btn btn-primary" id="exportJsonBtn" style="margin-top:0"></button>
+      <button type="button" class="btn btn-soft" id="importJsonBtn" style="margin-top:8px"></button>
+      <input type="file" id="importFileInput" accept=".json" hidden>
+      <button type="button" class="btn btn-soft" id="loadSampleBtn" style="margin-top:8px"></button>
+      <button type="button" class="btn btn-danger" id="eraseAllBtn" style="margin-top:8px"></button>
+    </div>
+  </section>
+</div>
+
+<!-- Add / Edit Entry Modal -->
+<div class="modal-backdrop" id="entryModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="entryModalTitle"></h3>
+    <label for="mCat" id="lblCat"></label>
+    <select id="mCat"></select>
+    <div class="two">
+      <div>
+        <label for="mAmt" id="lblAmt"></label>
+        <input id="mAmt" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0">
+      </div>
+      <div>
+        <label for="mDate" id="lblDate"></label>
+        <input id="mDate" type="date">
+      </div>
+    </div>
+    <label for="mNote" id="lblNote"></label>
+    <input id="mNote" type="text">
+    <div class="modal-actions">
+      <button type="button" class="btn btn-soft" id="entryCancelBtn"></button>
+      <button type="button" class="btn btn-primary" id="entrySaveBtn" style="margin-top:0"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Top-up / Received Money Modal -->
+<div class="modal-backdrop" id="budgetModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="budgetModalTitle"></h3>
+    <p class="tiny" id="budgetModalDesc" style="margin:0 0 8px"></p>
+    <div class="two">
+      <div>
+        <label for="bAmt" id="lblBudgetAmt"></label>
+        <input id="bAmt" type="number" step="1" min="1" inputmode="decimal">
+      </div>
+      <div>
+        <label for="bDate" id="lblTopupDate"></label>
+        <input id="bDate" type="date">
+      </div>
+    </div>
+    <label for="bNote" id="lblTopupNote"></label>
+    <input id="bNote" type="text">
+    <div class="modal-actions">
+      <button type="button" class="btn btn-soft" id="budgetCancelBtn"></button>
+      <button type="button" class="btn btn-primary" id="budgetSaveBtn" style="margin-top:0"></button>
+    </div>
+    <div id="topupListWrap" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px"></div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="confirmTitle"></h3>
+    <p class="muted" id="confirmMsg" style="margin:0 0 8px"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-soft" id="confirmCancelBtn"></button>
+      <button type="button" class="btn btn-danger" id="confirmOkBtn"></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'masroufi_ai_v1';
+  const DB_NAME = 'MasroufiAIDB';
+  const DB_STORE = 'state';
+
+  const CATS = [
+    { id: 'groceries', icon: '🛒', ar: 'سوبر ماركت وبقالة', en: 'Groceries', kw: ['سوبر', 'بقال', 'خضار', 'فاكه', 'لحم', 'فراخ', 'عيش', 'لبن', 'grocery', 'groceries', 'market', 'carrefour', 'food'] },
+    { id: 'delivery', icon: '🍽️', ar: 'أكل ودليفري', en: 'Food & Delivery', kw: ['دليفري', 'مطعم', 'اكل', 'أكل', 'قهوة', 'كافيه', 'delivery', 'talabat', 'restaurant', 'coffee', 'lunch', 'dinner'] },
+    { id: 'bills', icon: '💡', ar: 'فواتير ومرافق', en: 'Bills & Utilities', kw: ['كهرب', 'ميه', 'مياه', 'غاز', 'نت', 'انترنت', 'موبايل', 'فاتور', 'bill', 'electricity', 'water', 'gas', 'internet', 'phone'] },
+    { id: 'kids', icon: '👶', ar: 'الأولاد والمدرسة', en: 'Kids & School', kw: ['اولاد', 'أولاد', 'اطفال', 'أطفال', 'مدرس', 'حضان', 'درس', 'لعب', 'بامبرز', 'kids', 'school', 'nursery', 'diapers', 'baby'] },
+    { id: 'health', icon: '💊', ar: 'صحة وصيدلية', en: 'Health & Pharmacy', kw: ['صيدل', 'دواء', 'دوا', 'دكتور', 'كشف', 'تحليل', 'مستشف', 'pharmacy', 'medicine', 'doctor', 'clinic', 'health'] },
+    { id: 'transport', icon: '🚕', ar: 'مواصلات وأوبر', en: 'Transport & Uber', kw: ['اوبر', 'أوبر', 'مواصلات', 'تاكسي', 'كريم', 'بنزين', 'uber', 'careem', 'taxi', 'transport', 'bus', 'fuel'] },
+    { id: 'shopping', icon: '🛍️', ar: 'ملابس ومشتريات', en: 'Shopping', kw: ['لبس', 'هدوم', 'شوز', 'مشتريات', 'امازون', 'نون', 'shopping', 'clothes', 'shoes', 'amazon', 'noon', 'mall'] },
+    { id: 'home', icon: '🏠', ar: 'البيت والصيانة', en: 'Home & Repairs', kw: ['بيت', 'منظف', 'صيان', 'سباك', 'كهربائي', 'ايجار', 'إيجار', 'home', 'clean', 'repair', 'rent', 'furniture'] },
+    { id: 'other', icon: '🧾', ar: 'أخرى', en: 'Other', kw: [] }
+  ];
+
+  const I18N = {
+    ar: {
+      appTitle: 'Mazamizo money',
+      appSub: 'مساعد Mazamizo الشخصي للمصاريف · جنيه مصري',
+      langBtn: 'EN',
+      tabHome: 'الرئيسية', tabAi: 'المساعد', tabHistory: 'السجل', tabSettings: 'الإعدادات',
+      left: 'رصيد المحفظة المتبقي', editBudget: '+ استلمت مبلغ', received: 'المستلم', spent: 'المصروف', perDay: 'لليوم',
+      curr: 'ج.م',
+      aiBannerTitle: 'سجّلي مصاريفك بالكلام أو الصورة',
+      aiBannerSub: 'مثال: "صرفت 350 سوبر ماركت و 120 دليفري"',
+      aiOn: 'AI مفعّل', aiOff: 'وضع ذكي محلي',
+      where: 'أين ذهبت المصاريف', entries: 'مصاريف هذا الشهر', searchPh: 'ابحثي في الملاحظات أو المبلغ...',
+      allCats: 'كل الأقسام', emptyEntries: 'لا توجد مصاريف هذا الشهر بعد. اضغطي + أو تكلمي مع المساعد.',
+      aiTitle: 'المساعد الذكي للمصاريف', clearChat: 'مسح المحادثة',
+      aiInputPh: 'اكتبي مصاريفك أو اسألي سؤال...',
+      aiWelcome: 'أهلاً يا Mazamizo ✨\nاكتبي أو اضغطي الميكروفون وقولي أي حاجة بحريتك، مثلاً:\n"صرفت 400 سوبر ماركت و 150 صيدلية"\nأو "استلمت 5000 من مصطفى"\nأو ابعتي صورة فاتورة 📷 أو اسألي: "فين راحت الفلوس؟"',
+      aiReady: 'متصل بـ Gemini AI · مفتاحك محفوظ على جهازك فقط',
+      aiOfflineHint: 'بدون مفتاح Gemini (يشتغل الوضع الذكي المحلي لتسجيل المصاريف والإجابة على الأسئلة)',
+      chips: ['صرفت 350 سوبر ماركت و 120 دليفري', 'فين راحت الفلوس الشهر ده؟', 'كم متبقي لي؟'],
+      confirmAddBtn: 'تأكيد وإضافة الكل', addedAll: 'تمت إضافة المصاريف بنجاح!',
+      allMonths: 'كل الشهور', totalsByCat: 'الإجمالي حسب القسم',
+      thMonth: 'الشهر', thRec: 'المستلم', thSpent: 'المصروف', thLeft: 'المتبقي',
+      aiKeyTitle: 'مفتاح Gemini AI (اختياري)',
+      aiKeyDesc: 'المفتاح يُحفظ مرة واحدة فقط داخل جهازك ولا يُرفع على الإنترنت أبداً. هو ما يفعّل قراءة الفواتير بالصور والفهم المتقدم للعامية المصرية.',
+      apiKey: 'مفتاح API', saveKey: 'حفظ المفتاح', clearKey: 'مسح',
+      budgetSettings: 'المبلغ الشهري المعتاد (ج.م)', defaultBudget: 'المبلغ الذي يصل شهرياً (ج.م)', saveBudget: 'حفظ المبلغ',
+      backupTitle: 'النسخ الاحتياطي والبيانات',
+      backupDesc: 'كل بياناتك محفوظة على هاتفك فقط. احفظي نسخة احتياطية من وقت لآخر.',
+      exportJson: 'حفظ نسخة احتياطية (.json)', importJson: 'استرجاع من نسخة',
+      loadSample: 'تحميل بيانات تجريبية', eraseAll: 'مسح كل البيانات',
+      sampleBanner: 'بيانات تجريبية للمعاينة فقط', clearSample: 'ابدئي من جديد',
+      addTitle: 'إضافة مصروف', editTitle: 'تعديل المصروف',
+      cat: 'القسم', amt: 'المبلغ (ج.م)', date: 'التاريخ', note: 'ملاحظة (اختياري)',
+      save: 'حفظ', cancel: 'إلغاء', edit: 'تعديل', del: 'حذف', confirm: 'تأكيد',
+      budgetModalTitle: 'إضافة مبلغ مستلم (Top-up)', budgetModalDesc: 'كل تحويل يُضاف تلقائياً إلى رصيدك المتبقي دون مسح المبالغ السابقة.',
+      delConfirmTitle: 'حذف المصروف؟', eraseConfirmTitle: 'مسح كل البيانات؟', eraseConfirmMsg: 'سيتم حذف جميع المصاريف والإعدادات من هذا الهاتف.',
+      listening: 'جاري الاستماع... تكلّمي الآن', noMic: 'الميكروفون غير مدعوم في هذا المتصفح'
+    },
+    en: {
+      appTitle: 'Mazamizo money',
+      appSub: "Mazamizo's personal AI tracker · EGP",
+      langBtn: 'عربي',
+      tabHome: 'Home', tabAi: 'AI Chat', tabHistory: 'History', tabSettings: 'Settings',
+      left: 'Wallet balance left', editBudget: '+ Received', received: 'Received', spent: 'Spent', perDay: 'Per day',
+      curr: 'EGP',
+      aiBannerTitle: 'Log expenses by chat, voice, or photo',
+      aiBannerSub: 'Try: "350 groceries and 120 delivery"',
+      aiOn: 'AI Ready', aiOff: 'Smart Offline',
+      where: 'Where it went', entries: 'This month entries', searchPh: 'Search notes or amount...',
+      allCats: 'All categories', emptyEntries: 'No expenses yet this month. Tap + or use AI Chat.',
+      aiTitle: 'AI Spending Assistant', clearChat: 'Clear chat',
+      aiInputPh: 'Type expenses or ask a question...',
+      aiWelcome: 'Hey Mazamizo ✨\nType, speak, or snap anything freely—for example:\n"400 groceries and 150 pharmacy"\n"Mostafa sent 5000"\nOr snap a receipt 📷 or ask: "Where did my money go?"',
+      aiReady: 'Connected to Gemini AI · key stays strictly on your phone',
+      aiOfflineHint: 'No Gemini key yet (smart local mode still logs expenses & answers questions)',
+      chips: ['350 groceries and 120 delivery', 'Where did my money go?', 'How much is left?'],
+      confirmAddBtn: 'Confirm & add all', addedAll: 'Expenses added!',
+      allMonths: 'All months', totalsByCat: 'Totals by category',
+      thMonth: 'Month', thRec: 'Received', thSpent: 'Spent', thLeft: 'Left',
+      aiKeyTitle: 'Gemini AI Key (Optional)',
+      aiKeyDesc: 'Entered once and saved strictly inside this phone—never uploaded to GitHub. Unlocks receipt photo scanning and advanced Egyptian Arabic understanding.',
+      apiKey: 'API Key', saveKey: 'Save key', clearKey: 'Clear',
+      budgetSettings: 'Usual Monthly Transfer (EGP)', defaultBudget: 'Default monthly amount (EGP)', saveBudget: 'Save amount',
+      backupTitle: 'Backup & Safety',
+      backupDesc: 'All data stays 100% on your phone. Save a backup file occasionally.',
+      exportJson: 'Save backup (.json)', importJson: 'Restore backup',
+      loadSample: 'Load sample data', eraseAll: 'Erase all data',
+      sampleBanner: 'Sample preview data loaded', clearSample: 'Start fresh',
+      addTitle: 'Add expense', editTitle: 'Edit expense',
+      cat: 'Category', amt: 'Amount (EGP)', date: 'Date', note: 'Note (optional)',
+      save: 'Save', cancel: 'Cancel', edit: 'Edit', del: 'Delete', confirm: 'Confirm',
+      budgetModalTitle: 'Add money received (Top-up)', budgetModalDesc: 'Each transfer adds directly onto your running wallet balance.',
+      delConfirmTitle: 'Delete expense?', eraseConfirmTitle: 'Erase all data?', eraseConfirmMsg: 'Deletes all expenses and settings from this phone.',
+      listening: 'Listening... speak now', noMic: 'Voice input is not supported in this browser'
+    }
+  };
+
+  const $ = id => document.getElementById(id);
+  const uid = () => (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : 'e_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  const todayISO = () => { const t = new Date(); return new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+  const currMonth = () => todayISO().slice(0, 7);
+  const fmt = n => Number(n || 0).toLocaleString('en', { maximumFractionDigits: 0 });
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function t(key) { return (I18N[state.lang] || I18N.ar)[key] || key; }
+  function allCats() { return [...CATS, ...(Array.isArray(state.customCats) ? state.customCats : [])]; }
+  function catObj(id) { return allCats().find(c => c.id === id) || CATS[CATS.length - 1]; }
+  function catName(id) { const c = catObj(id); return state.lang === 'en' ? (c.en || c.ar) : (c.ar || c.en); }
+
+  function defaultState() {
+    return {
+      lang: 'ar',
+      theme: 'light',
+      defaultBudget: 15000,
+      budgets: {}, // legacy { 'YYYY-MM': number }
+      topups: [],  // { id, date, amt, note }
+      items: [],   // { id, date, cat, amt, note }
+      customCats: [], // { id, icon, ar, en } auto-created by AI
+      apiKey: '',
+      lastBackupAt: '',
+      firstUsedAt: todayISO(),
+      backupSnoozeUntil: '',
+      isSample: false
+    };
+  }
+
+  function buildSample() {
+    const m = currMonth();
+    return {
+      lang: state.lang || 'ar',
+      theme: state.theme || 'light',
+      defaultBudget: 18000,
+      budgets: {},
+      topups: [
+        { id: 't1', date: `${m}-01`, amt: 12000, note: 'تحويل أول الشهر' },
+        { id: 't2', date: `${m}-15`, amt: 6000, note: 'تحويل إضافي (Top-up)' }
+      ],
+      apiKey: state.apiKey || '',
+      isSample: true,
+      items: [
+        { id: 's1', date: `${m}-02`, cat: 'groceries', amt: 2450, note: 'كارفور / Carrefour' },
+        { id: 's2', date: `${m}-05`, cat: 'bills', amt: 1120, note: 'كهرباء وإنترنت' },
+        { id: 's3', date: `${m}-08`, cat: 'kids', amt: 1800, note: 'مستلزمات الأولاد' },
+        { id: 's4', date: `${m}-11`, cat: 'health', amt: 460, note: 'صيدلية العزبي' },
+        { id: 's5', date: `${m}-14`, cat: 'delivery', amt: 390, note: 'طلبات دليفري' },
+        { id: 's6', date: `${m}-18`, cat: 'transport', amt: 280, note: 'أوبر' },
+        { id: 's7', date: `${m}-21`, cat: 'shopping', amt: 950, note: 'ملابس' }
+      ]
+    };
+  }
+
+  let state = defaultState();
+  let activeMonth = currMonth();
+  let editingId = null;
+  let confirmCb = null;
+  let chatMessages = [];
+
+  /* ---------- IndexedDB + localStorage fallback ---------- */
+  function openDB() {
+    return new Promise((res, rej) => {
+      if (!('indexedDB' in window)) return rej(new Error('no idb'));
+      const r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(DB_STORE)) r.result.createObjectStore(DB_STORE); };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function loadState() {
+    try {
+      const db = await openDB();
+      const val = await new Promise((res, rej) => {
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const q = tx.objectStore(DB_STORE).get(STORAGE_KEY);
+        q.onsuccess = () => res(q.result);
+        q.onerror = () => rej(q.error);
+      });
+      if (val && typeof val === 'object') { state = { ...defaultState(), ...val }; return; }
+    } catch (_) {}
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { state = { ...defaultState(), ...JSON.parse(raw) }; return; }
+    } catch (_) {}
+    state = buildSample();
+    await persistState();
+  }
+  async function persistState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    try {
+      const db = await openDB();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(state, STORAGE_KEY);
+        tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+      });
+    } catch (_) {}
+  }
+
+  /* ---------- UI helpers ---------- */
+  let toastT = null;
+  function toast(msg) {
+    const el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+  function closeModal(id) { $(id).classList.remove('open'); }
+  function openConfirm(title, msg, onOk) {
+    $('confirmTitle').textContent = title; $('confirmMsg').textContent = msg;
+    confirmCb = onOk; $('confirmModal').classList.add('open');
+  }
+  function ensureTopups() {
+    if (!Array.isArray(state.topups)) state.topups = [];
+    if (!state.topups.length && state.budgets && Object.keys(state.budgets).length) {
+      Object.entries(state.budgets).forEach(([m, v]) => {
+        if (Number(v) > 0) state.topups.push({ id: uid(), date: `${m}-01`, amt: Number(v), note: state.lang === 'en' ? 'Transferred' : 'تحويل' });
+      });
+    }
+  }
+  function monthTopups(m) { ensureTopups(); return state.topups.filter(t => (t.date || '').slice(0, 7) === m).sort((a, b) => (b.date || '').localeCompare(a.date || '')); }
+  function monthBudget(m) { return monthTopups(m).reduce((s, t) => s + Number(t.amt || 0), 0); }
+  function totalReceivedAll() { ensureTopups(); return state.topups.reduce((s, t) => s + Number(t.amt || 0), 0); }
+  function totalSpentAll() { return (state.items || []).reduce((s, i) => s + Number(i.amt || 0), 0); }
+  function walletBalance() { return totalReceivedAll() - totalSpentAll(); }
+  function monthItems(m) { return state.items.filter(i => i.date.startsWith(m)).sort((a, b) => b.date.localeCompare(a.date)); }
+  function allMonths() { return [...new Set([currMonth(), ...state.items.map(i => i.date.slice(0, 7)), ...Object.keys(state.budgets)])].sort().reverse(); }
+
+  function applyLang() {
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === 'en' ? 'ltr' : 'rtl';
+    document.documentElement.setAttribute('data-theme', state.theme === 'dark' ? 'dark' : 'light');
+    $('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    $('appTitle').textContent = t('appTitle');
+    $('appSubtitle').textContent = t('appSub');
+    $('langBtn').textContent = t('langBtn');
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+    $('lblLeft').textContent = t('left');
+    $('editBudgetBtn').textContent = t('editBudget');
+    $('lblReceived').textContent = t('received');
+    $('lblSpent').textContent = t('spent');
+    $('lblPerDay').textContent = t('perDay');
+    $('aiBannerTitle').textContent = t('aiBannerTitle');
+    $('aiBannerSub').textContent = t('aiBannerSub');
+    $('aiModeBadge').textContent = state.apiKey ? t('aiOn') : t('aiOff');
+    $('aiModeBadge').className = 'badge' + (state.apiKey ? '' : ' warn');
+    $('lblWhere').textContent = t('where');
+    $('lblEntries').textContent = t('entries');
+    $('txSearch').placeholder = t('searchPh');
+    $('aiTitle').textContent = t('aiTitle');
+    $('clearChatBtn').textContent = t('clearChat');
+    $('aiInput').placeholder = t('aiInputPh');
+    $('aiStatusLine').textContent = state.apiKey ? t('aiReady') : t('aiOfflineHint');
+    $('lblAllMonths').textContent = t('allMonths');
+    $('lblTotalsByCat').textContent = t('totalsByCat');
+    $('lblAiKeyTitle').textContent = t('aiKeyTitle');
+    $('lblAiKeyDesc').textContent = t('aiKeyDesc');
+    $('lblApiKey').textContent = t('apiKey');
+    $('saveKeyBtn').textContent = t('saveKey');
+    $('testKeyBtn').textContent = state.lang === 'en' ? 'Test key' : 'اختبار المفتاح';
+    $('clearKeyBtn').textContent = t('clearKey');
+    $('lblBudgetSettings').textContent = t('budgetSettings');
+    $('lblDefaultBudget').textContent = t('defaultBudget');
+    $('saveDefaultBudgetBtn').textContent = t('saveBudget');
+    $('lblBackupTitle').textContent = t('backupTitle');
+    $('lblBackupDesc').textContent = t('backupDesc');
+    $('exportJsonBtn').textContent = t('exportJson');
+    $('importJsonBtn').textContent = t('importJson');
+    $('loadSampleBtn').textContent = t('loadSample');
+    $('eraseAllBtn').textContent = t('eraseAll');
+    $('sampleBannerText').textContent = t('sampleBanner');
+    $('clearSampleBtn').textContent = t('clearSample');
+    $('lblCat').textContent = t('cat');
+    $('lblAmt').textContent = t('amt');
+    $('lblDate').textContent = t('date');
+    $('lblNote').textContent = t('note');
+    $('entryCancelBtn').textContent = t('cancel');
+    $('entrySaveBtn').textContent = t('save');
+    $('budgetModalTitle').textContent = t('budgetModalTitle');
+    $('budgetModalDesc').textContent = t('budgetModalDesc');
+    $('lblTopupDate').textContent = state.lang === 'en' ? 'Date' : 'التاريخ';
+    $('lblTopupNote').textContent = state.lang === 'en' ? 'Note (optional)' : 'ملاحظة (اختياري)';
+    $('bNote').placeholder = state.lang === 'en' ? 'e.g. From Mostafa' : 'مثال: تحويل من مصطفى';
+    $('lblBudgetAmt').textContent = t('amt');
+    $('budgetCancelBtn').textContent = t('cancel');
+    $('budgetSaveBtn').textContent = t('save');
+    $('confirmCancelBtn').textContent = t('cancel');
+    $('confirmOkBtn').textContent = t('confirm');
+
+    const prevFilter = $('txFilterCat').value;
+    $('txFilterCat').innerHTML = `<option value="">${esc(t('allCats'))}</option>` + allCats().map(c => `<option value="${c.id}">${c.icon} ${esc(catName(c.id))}</option>`).join('');
+    $('txFilterCat').value = prevFilter;
+    $('mCat').innerHTML = allCats().map(c => `<option value="${c.id}">${c.icon} ${esc(catName(c.id))}</option>`).join('');
+    $('aiQuickChips').innerHTML = t('chips').map(c => `<button type="button" class="chip" data-prompt="${esc(c)}">${esc(c)}</button>`).join('');
+    $('aiQuickChips').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { $('aiInput').value = b.dataset.prompt; handleAiSend(); }));
+  }
+
+  function switchTab(tab) {
+    ['home', 'ai', 'history', 'settings'].forEach(k => $('tab-' + k).classList.toggle('hidden', k !== tab));
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
+    if (tab === 'home') renderHome();
+    if (tab === 'ai') renderChat();
+    if (tab === 'history') renderHistory();
+    if (tab === 'settings') $('apiKeyInput').value = state.apiKey || '';
+    if (tab === 'settings') { $('defaultBudgetInput').value = state.defaultBudget || ''; renderBackupReminder(); }
+    $('fabAddBtn').classList.toggle('hidden', tab === 'ai' || tab === 'settings');
+  }
+
+  /* ---------- Render Home ---------- */
+  function renderHome() {
+    $('sampleBanner').classList.toggle('hidden', !state.isSample);
+    renderBackupReminder();
+    $('monthPicker').value = activeMonth;
+    const list = monthItems(activeMonth);
+    const rec = monthBudget(activeMonth);
+    const spent = list.reduce((s, i) => s + Number(i.amt || 0), 0);
+    const totRec = totalReceivedAll();
+    const totSpent = totalSpentAll();
+    const left = totRec - totSpent;
+    const c = t('curr');
+
+    $('leftAmt').textContent = `${fmt(left)} ${c}`;
+    const pct = totRec > 0 ? Math.min(100, (totSpent / totRec) * 100) : 0;
+    $('heroFill').style.width = `${pct}%`;
+    $('heroFill').classList.toggle('over', totRec > 0 && totSpent > totRec);
+    $('heroSub').textContent = state.lang === 'en'
+      ? `${Math.round(pct)}% of total received (${fmt(totRec)} ${c})`
+      : `${Math.round(pct)}% من إجمالي المستلم (${fmt(totRec)} ${c})`;
+    $('kpiReceived').textContent = `${fmt(rec)} ${c}`;
+    $('kpiSpent').textContent = `${fmt(spent)} ${c}`;
+
+    if (activeMonth === currMonth()) {
+      const [y, mo] = activeMonth.split('-').map(Number);
+      const daysInMo = new Date(y, mo, 0).getDate();
+      const dLeft = Math.max(1, daysInMo - Number(todayISO().slice(8)) + 1);
+      $('kpiPerDay').textContent = `${fmt(left > 0 ? left / dLeft : 0)} ${c}`;
+    } else {
+      $('kpiPerDay').textContent = '—';
+    }
+
+    // Categories
+    const sums = {};
+    list.forEach(i => { sums[i.cat] = (sums[i.cat] || 0) + Number(i.amt || 0); });
+    const keys = Object.keys(sums).sort((a, b) => sums[b] - sums[a]);
+    const maxV = Math.max(1, ...keys.map(k => sums[k]));
+    $('catBreakdown').innerHTML = keys.length
+      ? keys.map(k => {
+        const co = catObj(k);
+        return `<div class="cat-item">
+          <div class="cat-head"><span style="display:flex;align-items:center;gap:6px"><span class="cat-ico sm">${co.icon}</span><strong>${esc(catName(k))}</strong></span><span class="num muted">${fmt(sums[k])} ${c}</span></div>
+          <div class="cat-track"><div class="cat-fill" style="width:${(sums[k] / maxV) * 100}%"></div></div>
+        </div>`;
+      }).join('')
+      : `<div class="empty">${esc(t('emptyEntries'))}</div>`;
+
+    // Entries list
+    const q = $('txSearch').value.trim().toLowerCase();
+    const fc = $('txFilterCat').value;
+    const filtered = list.filter(i => (!fc || i.cat === fc) && (!q || `${catName(i.cat)} ${i.note} ${i.amt} ${i.date}`.toLowerCase().includes(q)));
+    $('txCount').textContent = String(filtered.length);
+    $('txList').innerHTML = filtered.length
+      ? filtered.map(i => {
+        const co = catObj(i.cat);
+        return `<div class="list-row">
+          <div class="row-left">
+            <span class="cat-ico">${co.icon}</span>
+            <div class="row-main">
+              <div class="row-title">${esc(catName(i.cat))}${i.note ? ` · ${esc(i.note)}` : ''}</div>
+              <div class="row-sub">${esc(i.date)}</div>
+            </div>
+          </div>
+          <div class="row-right">
+            <div class="row-amt num">${fmt(i.amt)} ${c}</div>
+            <div class="row-actions">
+              <button type="button" class="mini-btn" data-edit="${esc(i.id)}">${esc(t('edit'))}</button>
+              <button type="button" class="mini-btn del" data-del="${esc(i.id)}">${esc(t('del'))}</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('')
+      : `<div class="empty">${esc(t('emptyEntries'))}</div>`;
+
+    $('txList').querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openEntryModal(b.dataset.edit)));
+    $('txList').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+      const item = state.items.find(x => x.id === b.dataset.del);
+      if (!item) return;
+      openConfirm(t('delConfirmTitle'), `${catName(item.cat)} · ${fmt(item.amt)} ${c}`, async () => {
+        state.items = state.items.filter(x => x.id !== item.id);
+        await persistState(); renderHome();
+      });
+    }));
+  }
+
+  /* ---------- Render History ---------- */
+  function renderHistory() {
+    const c = t('curr');
+    const rows = allMonths().map(m => {
+      const l = monthItems(m);
+      const rec = monthBudget(m);
+      const sp = l.reduce((s, i) => s + Number(i.amt || 0), 0);
+      return `<tr data-m="${esc(m)}" style="cursor:pointer"><td><strong>${esc(m)}</strong></td><td class="num">${fmt(rec)}</td><td class="num">${fmt(sp)}</td><td class="num" style="font-weight:700;color:${rec - sp < 0 ? 'var(--bad)' : 'var(--ok)'}">${fmt(rec - sp)}</td></tr>`;
+    }).join('');
+    $('historyTable').innerHTML = `<thead><tr><th>${t('thMonth')}</th><th>${t('thRec')}</th><th>${t('thSpent')}</th><th>${t('thLeft')}</th></tr></thead><tbody>${rows}</tbody>`;
+    $('historyTable').querySelectorAll('[data-m]').forEach(tr => tr.addEventListener('click', () => { activeMonth = tr.dataset.m; switchTab('home'); }));
+
+    const totals = {}; let grand = 0;
+    state.items.forEach(i => { totals[i.cat] = (totals[i.cat] || 0) + Number(i.amt || 0); grand += Number(i.amt || 0); });
+    const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+    $('allTimeCats').innerHTML = sorted.length
+      ? sorted.map(([k, v]) => `<div class="list-row"><span style="display:flex;align-items:center;gap:8px"><span class="cat-ico sm">${catObj(k).icon}</span><strong>${esc(catName(k))}</strong></span><span class="num"><strong>${fmt(v)} ${c}</strong> <span class="tiny">(${grand ? Math.round(v / grand * 100) : 0}%)</span></span></div>`).join('')
+      : `<div class="empty">${esc(t('emptyEntries'))}</div>`;
+  }
+
+  /* ---------- AI Chat + Smart Offline Parser ---------- */
+  function renderChat() {
+    if (!chatMessages.length) chatMessages.push({ role: 'ai', text: t('aiWelcome') });
+    $('chatWrap').innerHTML = chatMessages.map((m, idx) => {
+      let extra = '';
+      const hasExp = m.pending && m.pending.length;
+      const hasTop = m.pendingTopups && m.pendingTopups.length;
+      if ((hasExp || hasTop) && !m.confirmed) {
+        const expRows = (m.pending || []).map(p => { const co = p.newCat || catObj(p.cat); const lbl = state.lang === 'en' ? (co.en || co.ar) : (co.ar || co.en); return `<div class="pending-item"><span>${co.icon || '🧾'} <strong>${esc(lbl)}</strong>${p.newCat ? ` <span class="badge" style="font-size:.66rem;padding:1px 6px">${state.lang === 'en' ? 'New' : 'جديد'}</span>` : ''}${p.note ? ` · ${esc(p.note)}` : ''}</span><span class="num"><strong>-${fmt(p.amt)} ${t('curr')}</strong></span></div>`; }).join('');
+        const topRows = (m.pendingTopups || []).map(tp => `<div class="pending-item" style="border-color:color-mix(in srgb,var(--ok) 40%,transparent)"><span>💰 <strong>${state.lang === 'en' ? 'Received' : 'استلام مبلغ'}</strong>${tp.note ? ` · ${esc(tp.note)}` : ''}</span><span class="num" style="color:var(--ok)"><strong>+${fmt(tp.amt)} ${t('curr')}</strong></span></div>`).join('');
+        extra = `<div class="pending-list">${topRows}${expRows}<button type="button" class="btn btn-primary" data-confirm-idx="${idx}" style="margin-top:4px;padding:8px 12px;font-size:.84rem">${esc(t('confirmAddBtn'))}</button></div>`;
+      }
+      return `<div class="msg ${m.role}">${esc(m.text).replace(/\n/g, '<br>')}${extra}</div>`;
+    }).join('');
+    $('chatWrap').querySelectorAll('[data-confirm-idx]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const msg = chatMessages[Number(btn.dataset.confirmIdx)];
+        if (!msg || (!(msg.pending && msg.pending.length) && !(msg.pendingTopups && msg.pendingTopups.length)) || msg.confirmed) return;
+        if (!Array.isArray(state.customCats)) state.customCats = [];
+        ensureTopups();
+        let addedCat = false;
+        (msg.pendingTopups || []).forEach(tp => {
+          state.topups.push({ id: uid(), date: tp.date || todayISO(), amt: Number(tp.amt), note: tp.note || '' });
+        });
+        (msg.pending || []).forEach(p => {
+          if (p.newCat && !allCats().some(c => c.id === p.newCat.id)) {
+            state.customCats.push({ id: p.newCat.id, icon: p.newCat.icon || '🏷️', ar: p.newCat.ar || p.newCat.en, en: p.newCat.en || p.newCat.ar });
+            addedCat = true;
+          }
+          state.items.push({ id: uid(), date: p.date || todayISO(), cat: p.cat, amt: Number(p.amt), note: p.note || '' });
+        });
+        msg.confirmed = true;
+        await persistState();
+        if (addedCat) applyLang();
+        renderChat();
+        renderHome();
+        renderHistory();
+        toast(t('addedAll'));
+      });
+    });
+    $('chatWrap').scrollTop = $('chatWrap').scrollHeight;
+  }
+
+  function guessCat(text) {
+    const low = text.toLowerCase();
+    for (const c of CATS) {
+      if (c.kw.some(k => low.includes(k))) return c.id;
+    }
+    return 'other';
+  }
+
+  function localSmartParse(input) {
+    const norm = input.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const isQ = /[؟?]|\b(where|how much|left|most|spent|summary|report)\b|فين|كام|كم|متبقي|اكتر|أكثر|ملخص/i.test(norm);
+    const list = monthItems(activeMonth);
+    const rec = monthBudget(activeMonth);
+    const spent = list.reduce((s, i) => s + Number(i.amt || 0), 0);
+    const left = walletBalance();
+    const c = t('curr');
+
+    if (isQ) {
+      const sums = {};
+      list.forEach(i => { sums[i.cat] = (sums[i.cat] || 0) + Number(i.amt || 0); });
+      const top = Object.entries(sums).sort((a, b) => b[1] - a[1])[0];
+      if (state.lang === 'en') {
+        return { reply: `This month (${activeMonth}): Received ${fmt(rec)} ${c}, spent ${fmt(spent)} ${c}. Overall wallet balance: ${fmt(left)} ${c}.` + (top ? ` Biggest category: ${catName(top[0])} (${fmt(top[1])} ${c}).` : ''), items: [], topups: [] };
+      }
+      return { reply: `هذا الشهر (${activeMonth}): استلمتِ ${fmt(rec)} ${c}، صرفتِ ${fmt(spent)} ${c}. رصيد المحفظة المتبقي: ${fmt(left)} ${c}.` + (top ? ` أكثر قسم صرفتِ فيه: ${catName(top[0])} (${fmt(top[1])} ${c}).` : ''), items: [], topups: [] };
+    }
+
+    // Split on Arabic "و", "and", commas, newlines
+    const parts = norm.split(/\s+(?:و|and)\s+|[,،;\n]+/i).map(x => x.trim()).filter(Boolean);
+    const items = [];
+    const topups = [];
+    for (const part of parts) {
+      const m = part.match(/(\d+(?:\.\d+)?)/);
+      if (m) {
+        const amt = parseFloat(m[1]);
+        const isTopup = /استلمت|وصلني|بعتلي|بعت|حولي|حول|اضفت|أضفت|زيادة|sent|received|top.?up|transfer/i.test(part);
+        if (isTopup && amt > 0) {
+          const note = part.replace(m[0], '').replace(/استلمت|وصلني|بعتلي|بعت|حولي|حول|جنيه|ج\.م|egp|sent|received|top.?up|transfer/gi, '').trim();
+          topups.push({ amt, note: note || '', date: todayISO() });
+        } else if (amt > 0) {
+          const note = part.replace(m[0], '').replace(/صرفت|اشتريت|دفعت|جنيه|ج\.م|egp|spent|bought|paid/gi, '').trim();
+          items.push({ amt, cat: guessCat(part), note: note || '', date: todayISO() });
+        }
+      }
+    }
+    if (items.length || topups.length) {
+      return {
+        reply: state.lang === 'en' ? `Tap confirm below to save:` : `اضغطي تأكيد للإضافة:`,
+        items,
+        topups
+      };
+    }
+    return {
+      reply: state.lang === 'en'
+        ? 'Try including an amount, like: "350 groceries and 120 delivery", or add your Gemini API key in Settings for full AI.'
+        : 'اكتبي المبلغ مع السبب، مثلاً: "350 سوبر ماركت و 120 دليفري"، أو أضيفي مفتاح Gemini في الإعدادات للذكاء الكامل.',
+      items: []
+    };
+  }
+
+  async function callGemini(userText, imageBase64 = null, mimeType = 'image/jpeg') {
+    const list = monthItems(activeMonth);
+    const rec = monthBudget(activeMonth);
+    const spent = list.reduce((s, i) => s + Number(i.amt || 0), 0);
+    const sums = {};
+    list.forEach(i => { sums[i.cat] = (sums[i.cat] || 0) + Number(i.amt || 0); });
+    const ctx = {
+      month: activeMonth,
+      today: todayISO(),
+      currency: 'EGP',
+      receivedThisMonth: rec,
+      spentThisMonth: spent,
+      walletBalance: walletBalance(),
+      totalReceivedAllTime: totalReceivedAll(),
+      byCategory: sums,
+      existingCategories: allCats().map(c => ({ id: c.id, ar: c.ar, en: c.en }))
+    };
+
+    const sys = `You are a warm, friendly personal expense assistant built specially for Mazamizo (her husband Mostafa sends her money in EGP). Address her warmly as Mazamizo occasionally without overdoing it. Reply in ${state.lang === 'en' ? 'English' : 'friendly Egyptian Arabic'}.
+Let her type anything freely—automatically pick the best category.
+Prefer reusing an existing category id from existingCategories.
+ONLY if an expense truly doesn't fit any existing category (e.g., Beauty/Salon, Gifts, Pets, Gym, Charity, Travel), create a clean lowercase slug for "cat" and include "catIcon" (one emoji), "catAr" (short Arabic label), and "catEn" (short English label).
+If the user says she received money / a transfer / top-up (e.g. "Mostafa sent 5000" or "استلمت 5000"), put it in "topups".
+Return ONLY valid JSON with shape:
+{"reply":"short helpful reply","topups":[{"amt":number,"note":"short description","date":"YYYY-MM-DD"}],"items":[{"amt":number,"cat":"slug","catIcon":"optional emoji","catAr":"optional","catEn":"optional","note":"short description","date":"YYYY-MM-DD"}]}
+If the user is asking a question, return "items": [] and "topups": [].
+Current context: ${JSON.stringify(ctx)}`;
+
+    const parts = [{ text: sys + '\nUser message: ' + (userText || 'Read this receipt and extract total EGP expense.') }];
+    if (imageBase64) parts.push({ inline_data: { mime_type: mimeType, data: imageBase64 } });
+
+    const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
+    let data = null, lastErr = '';
+    for (const model of GEMINI_MODELS) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json' } })
+        });
+        if (res.ok) { data = await res.json(); break; }
+        let msg = '';
+        try { const errObj = await res.json(); msg = errObj?.error?.message || ''; } catch (_) {}
+        lastErr = `API ${res.status} (${model})${msg ? ': ' + msg.slice(0, 120) : ''}`;
+        if (res.status === 400 && /key|invalid/i.test(msg)) break;
+        if (res.status === 403 && /key|permission|invalid/i.test(msg)) break;
+      } catch (e) {
+        lastErr = e?.message || 'Network error';
+      }
+    }
+    if (!data) throw new Error(lastErr || 'No model responded');
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    const parsed = JSON.parse(raw.replace(/^```json\s*|\s*```$/g, '').trim());
+    const existingIds = new Set(allCats().map(c => c.id));
+    const items = Array.isArray(parsed.items)
+      ? parsed.items.filter(x => Number(x.amt) > 0).map(x => {
+        const slug = String(x.cat || '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'other';
+        let cat = existingIds.has(slug) ? slug : 'other';
+        let newCat = null;
+        if (!existingIds.has(slug) && slug !== 'other' && (x.catAr || x.catEn)) {
+          cat = slug;
+          newCat = {
+            id: slug,
+            icon: String(x.catIcon || '🏷️').slice(0, 4),
+            ar: String(x.catAr || x.catEn).trim(),
+            en: String(x.catEn || x.catAr).trim()
+          };
+        }
+        return {
+          amt: Number(x.amt),
+          cat,
+          newCat,
+          note: String(x.note || ''),
+          date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : todayISO()
+        };
+      })
+      : [];
+    const topups = Array.isArray(parsed.topups)
+      ? parsed.topups.filter(x => Number(x.amt) > 0).map(x => ({
+        amt: Number(x.amt),
+        note: String(x.note || ''),
+        date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : todayISO()
+      }))
+      : [];
+    return { reply: String(parsed.reply || ''), items, topups };
+  }
+
+  async function handleAiSend(imgB64 = null, mime = 'image/jpeg') {
+    const text = $('aiInput').value.trim();
+    if (!text && !imgB64) return;
+    $('aiInput').value = '';
+    chatMessages.push({ role: 'user', text: imgB64 ? `📷 ${text || (state.lang === 'en' ? 'Receipt photo' : 'صورة فاتورة')}` : text });
+    chatMessages.push({ role: 'ai', text: state.lang === 'en' ? 'Thinking...' : 'جاري التفكير...' });
+    renderChat();
+
+    let result;
+    if (state.apiKey) {
+      try {
+        result = await callGemini(text, imgB64, mime);
+      } catch (err) {
+        const detail = String(err?.message || '').slice(0, 140);
+        if (imgB64) {
+          result = {
+            reply: state.lang === 'en'
+              ? `Could not read receipt (${detail || 'API error'}).`
+              : `تعذّر قراءة الصورة (${detail || 'خطأ في الاتصال'}).`,
+            items: [],
+            topups: []
+          };
+        } else {
+          const fallback = localSmartParse(text);
+          fallback.reply += `
+⚠️ (${detail})`;
+          result = fallback;
+        }
+      }
+    } else {
+      result = imgB64
+        ? { reply: state.lang === 'en' ? 'Receipt scanning needs your Gemini API key in Settings.' : 'قراءة الفواتير بالصورة تحتاج إضافة مفتاح Gemini في الإعدادات.', items: [] }
+        : localSmartParse(text);
+    }
+    chatMessages.pop();
+    chatMessages.push({ role: 'ai', text: result.reply, pending: result.items || [], pendingTopups: result.topups || [], confirmed: false });
+    renderChat();
+  }
+
+  /* ---------- Modals ---------- */
+  function openEntryModal(id = null) {
+    editingId = id;
+    if (id) {
+      const it = state.items.find(x => x.id === id);
+      if (!it) return;
+      $('entryModalTitle').textContent = t('editTitle');
+      $('mCat').value = it.cat; $('mAmt').value = it.amt; $('mDate').value = it.date; $('mNote').value = it.note || '';
+    } else {
+      $('entryModalTitle').textContent = t('addTitle');
+      $('mCat').value = 'groceries'; $('mAmt').value = ''; $('mDate').value = todayISO(); $('mNote').value = '';
+    }
+    $('entryModal').classList.add('open');
+  }
+
+  /* ---------- Events ---------- */
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  $('aiQuickBanner').addEventListener('click', () => switchTab('ai'));
+  $('fabAddBtn').addEventListener('click', () => openEntryModal(null));
+  $('langBtn').addEventListener('click', async () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; await persistState(); applyLang(); renderHome(); renderHistory(); renderChat(); });
+  $('themeBtn').addEventListener('click', async () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; await persistState(); applyLang(); });
+
+  $('prevMonth').addEventListener('click', () => { const [y, m] = activeMonth.split('-').map(Number); activeMonth = new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7); renderHome(); });
+  $('nextMonth').addEventListener('click', () => { const [y, m] = activeMonth.split('-').map(Number); activeMonth = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7); renderHome(); });
+  $('monthPicker').addEventListener('change', e => { if (e.target.value) { activeMonth = e.target.value; renderHome(); } });
+  $('txSearch').addEventListener('input', renderHome);
+  $('txFilterCat').addEventListener('change', renderHome);
+
+  $('entryCancelBtn').addEventListener('click', () => closeModal('entryModal'));
+  $('entrySaveBtn').addEventListener('click', async () => {
+    const amt = parseFloat($('mAmt').value);
+    if (!(amt > 0)) { toast(t('amt')); return; }
+    const payload = { cat: $('mCat').value, amt, date: $('mDate').value || todayISO(), note: $('mNote').value.trim() };
+    if (editingId) {
+      const it = state.items.find(x => x.id === editingId);
+      if (it) Object.assign(it, payload);
+    } else {
+      state.items.push({ id: uid(), ...payload });
+    }
+    await persistState(); closeModal('entryModal'); activeMonth = payload.date.slice(0, 7); renderHome(); toast(t('save'));
+  });
+
+  function renderTopupList() {
+    const list = monthTopups(activeMonth);
+    const wrap = $('topupListWrap');
+    const c = t('curr');
+    wrap.innerHTML = `<div class="tiny" style="font-weight:700;margin-bottom:6px">${state.lang === 'en' ? `Transfers in ${activeMonth}` : `التحويلات المستلمة (${activeMonth})`}</div>` +
+      (list.length ? list.map(tp => `<div class="list-row" style="padding:7px 0"><div class="row-main"><div class="row-title" style="font-size:.86rem">${esc(tp.note || (state.lang === 'en' ? 'Received' : 'تحويل'))}</div><div class="row-sub">${tp.date}</div></div><div class="row-right"><div class="row-amt num" style="color:var(--ok)">+${fmt(tp.amt)} ${c}</div><div class="row-actions"><button type="button" class="mini-btn del" data-del-topup="${tp.id}">${t('del')}</button></div></div></div>`).join('')
+        : `<div class="tiny">${state.lang === 'en' ? 'No transfers logged for this month yet.' : 'لا توجد تحويلات مسجلة لهذا الشهر بعد.'}</div>`);
+    wrap.querySelectorAll('[data-del-topup]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        state.topups = state.topups.filter(x => x.id !== btn.dataset.delTopup);
+        await persistState(); renderTopupList(); renderHome(); toast(t('del'));
+      });
+    });
+  }
+  $('editBudgetBtn').addEventListener('click', () => {
+    $('bAmt').value = ''; $('bDate').value = todayISO(); $('bNote').value = '';
+    renderTopupList(); $('budgetModal').classList.add('open');
+  });
+  $('budgetCancelBtn').addEventListener('click', () => closeModal('budgetModal'));
+  $('budgetSaveBtn').addEventListener('click', async () => {
+    const amt = parseFloat($('bAmt').value);
+    if (!(amt > 0)) return;
+    ensureTopups();
+    state.topups.push({ id: uid(), date: $('bDate').value || todayISO(), amt, note: $('bNote').value.trim() });
+    await persistState(); $('bAmt').value = ''; $('bNote').value = '';
+    renderTopupList(); closeModal('budgetModal'); renderHome(); toast(t('save'));
+  });
+
+  $('confirmCancelBtn').addEventListener('click', () => { confirmCb = null; closeModal('confirmModal'); });
+  $('confirmOkBtn').addEventListener('click', async () => { const fn = confirmCb; confirmCb = null; closeModal('confirmModal'); if (fn) await fn(); });
+  ['entryModal', 'budgetModal', 'confirmModal'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) closeModal(id); }));
+
+  $('aiSendBtn').addEventListener('click', () => handleAiSend());
+  $('aiInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleAiSend(); } });
+  $('clearChatBtn').addEventListener('click', () => { chatMessages = [{ role: 'ai', text: t('aiWelcome') }]; renderChat(); });
+
+  $('photoBtn').addEventListener('click', () => $('receiptInput').click());
+  function compressImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const maxDim = 1280;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio); height = Math.round(height * ratio);
+        }
+        const cv = document.createElement('canvas');
+        cv.width = width; cv.height = height;
+        cv.getContext('2d').drawImage(img, 0, 0, width, height);
+        const dataUrl = cv.toDataURL('image/jpeg', 0.8);
+        resolve({ b64: dataUrl.slice(dataUrl.indexOf(',') + 1), mime: 'image/jpeg' });
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        const reader = new FileReader();
+        reader.onload = () => {
+          const u = String(reader.result || '');
+          const i = u.indexOf(',');
+          i > -1 ? resolve({ b64: u.slice(i + 1), mime: file.type || 'image/jpeg' }) : reject(new Error('read fail'));
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      };
+      img.src = url;
+    });
+  }
+  $('receiptInput').addEventListener('change', async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    try {
+      const { b64, mime } = await compressImageFile(file);
+      handleAiSend(b64, mime);
+    } catch (_) {
+      toast(state.lang === 'en' ? 'Could not read image file.' : 'تعذّر فتح الصورة.');
+    }
+  });
+
+  // Voice input (Web Speech API)
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recog = null;
+  $('voiceBtn').addEventListener('click', () => {
+    if (!SR) { toast(t('noMic')); return; }
+    if (recog) { recog.stop(); return; }
+    recog = new SR();
+    recog.lang = state.lang === 'en' ? 'en-US' : 'ar-EG';
+    recog.interimResults = false;
+    $('voiceBtn').classList.add('rec');
+    toast(t('listening'));
+    recog.onresult = ev => {
+      const txt = ev.results?.[0]?.[0]?.transcript || '';
+      if (txt) { $('aiInput').value = txt; handleAiSend(); }
+    };
+    recog.onend = () => { $('voiceBtn').classList.remove('rec'); recog = null; };
+    recog.onerror = () => { $('voiceBtn').classList.remove('rec'); recog = null; };
+    recog.start();
+  });
+
+  // Settings
+  $('saveKeyBtn').addEventListener('click', async () => {
+    state.apiKey = $('apiKeyInput').value.trim();
+    await persistState(); applyLang();
+    $('keyTestStatus').textContent = state.apiKey ? (state.lang === 'en' ? 'Key saved locally on this phone.' : 'تم حفظ المفتاح على هذا الهاتف فقط.') : '';
+    toast(t('save'));
+  });
+  $('testKeyBtn').addEventListener('click', async () => {
+    const k = $('apiKeyInput').value.trim() || state.apiKey;
+    if (!k) { $('keyTestStatus').textContent = state.lang === 'en' ? 'Paste your key first.' : 'الصقي المفتاح أولاً.'; return; }
+    state.apiKey = k; await persistState(); applyLang();
+    $('keyTestStatus').textContent = state.lang === 'en' ? 'Testing...' : 'جاري الاختبار...';
+    const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
+    let lastErr = '';
+    for (const model of models) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(k)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply OK' }] }] })
+        });
+        if (res.ok) {
+          $('keyTestStatus').style.color = 'var(--ok)';
+          $('keyTestStatus').textContent = state.lang === 'en' ? `✅ Working! Connected to ${model}` : `✅ يعمل بنجاح! متصل بـ ${model}`;
+          return;
+        }
+        let msg = ''; try { const e = await res.json(); msg = e?.error?.message || ''; } catch (_) {}
+        lastErr = `API ${res.status} (${model})${msg ? ': ' + msg.slice(0, 120) : ''}`;
+      } catch (e) { lastErr = e?.message || 'Network error'; }
+    }
+    $('keyTestStatus').style.color = 'var(--bad)';
+    $('keyTestStatus').textContent = `❌ ${lastErr}`;
+  });
+  $('clearKeyBtn').addEventListener('click', async () => {
+    state.apiKey = ''; $('apiKeyInput').value = ''; await persistState(); applyLang(); $('keyTestStatus').textContent = '';
+  });
+  $('saveDefaultBudgetBtn').addEventListener('click', async () => {
+    state.defaultBudget = Math.max(0, parseFloat($('defaultBudgetInput').value) || 0);
+    await persistState(); renderHome(); toast(t('save'));
+  });
+
+  $('clearSampleBtn').addEventListener('click', () => openConfirm(t('clearSample'), t('eraseConfirmMsg'), async () => {
+    const keepLang = state.lang, keepKey = state.apiKey, keepTheme = state.theme;
+    state = defaultState(); state.lang = keepLang; state.apiKey = keepKey; state.theme = keepTheme; state.defaultBudget = 0;
+    await persistState(); applyLang(); renderHome(); renderHistory();
+  }));
+  $('loadSampleBtn').addEventListener('click', async () => { state = buildSample(); await persistState(); applyLang(); renderHome(); renderHistory(); toast(t('loadSample')); });
+  $('eraseAllBtn').addEventListener('click', () => openConfirm(t('eraseConfirmTitle'), t('eraseConfirmMsg'), async () => {
+    state = defaultState(); await persistState(); applyLang(); renderHome(); renderHistory();
+  }));
+
+  function daysBetween(isoA, isoB) {
+    const a = Date.parse(isoA || ''), b = Date.parse(isoB || '');
+    if (isNaN(a) || isNaN(b)) return 0;
+    return Math.floor((b - a) / 86400000);
+  }
+  function renderBackupReminder() {
+    const today = todayISO();
+    if (!state.firstUsedAt) state.firstUsedAt = today;
+    const statusEl = $('lastBackupStatus');
+    if (statusEl) {
+      statusEl.textContent = state.lastBackupAt
+        ? (state.lang === 'en' ? `Last backup: ${state.lastBackupAt} (reminds every 2 months)` : `آخر نسخة احتياطية: ${state.lastBackupAt} (تذكير كل شهرين)`)
+        : (state.lang === 'en' ? 'No backup saved yet — we will remind you every 2 months.' : 'لم يتم حفظ نسخة احتياطية بعد — سيتم التذكير كل شهرين.');
+    }
+    const baseDate = state.lastBackupAt || state.firstUsedAt;
+    const due = !state.isSample && daysBetween(baseDate, today) >= 60 && (!state.backupSnoozeUntil || today >= state.backupSnoozeUntil);
+    const banner = $('backupBanner');
+    banner.classList.toggle('hidden', !due);
+    if (due) {
+      $('backupBannerText').textContent = state.lang === 'en'
+        ? 'Reminder: It has been 2 months since your last backup. Save a copy to Files or Drive to keep your data safe.'
+        : 'تذكير: مرّ شهران منذ آخر نسخة احتياطية. احفظي نسخة في Files أو Drive لحماية بياناتك.';
+      $('backupNowBtn').textContent = state.lang === 'en' ? 'Backup now' : 'حفظ نسخة الآن';
+      $('backupLaterBtn').textContent = state.lang === 'en' ? 'Later' : 'لاحقاً';
+    }
+  }
+  async function exportBackupJson() {
+    state.lastBackupAt = todayISO();
+    state.backupSnoozeUntil = '';
+    await persistState();
+    const safeCopy = { ...state, apiKey: '' }; // Never leak API key in exported backup!
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(safeCopy, null, 2)], { type: 'application/json' }));
+    a.download = `mazamizo-money-backup-${todayISO()}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    renderBackupReminder();
+    toast(state.lang === 'en' ? 'Backup saved!' : 'تم حفظ النسخة الاحتياطية!');
+  }
+  $('exportJsonBtn').addEventListener('click', exportBackupJson);
+  $('backupNowBtn').addEventListener('click', exportBackupJson);
+  $('backupLaterBtn').addEventListener('click', async () => {
+    const d = new Date(); d.setDate(d.getDate() + 14);
+    state.backupSnoozeUntil = d.toISOString().slice(0, 10);
+    await persistState();
+    renderBackupReminder();
+  });
+  $('importJsonBtn').addEventListener('click', () => $('importFileInput').click());
+  $('importFileInput').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      if (!Array.isArray(parsed.items)) throw 0;
+      const keepKey = state.apiKey;
+      state = { ...defaultState(), ...parsed, apiKey: keepKey || parsed.apiKey || '' };
+      await persistState(); applyLang(); renderHome(); renderHistory(); toast(t('save'));
+    } catch (_) { toast('Invalid file'); }
+  });
+  $('exportCsvBtn').addEventListener('click', () => {
+    const q = x => '"' + String(x ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
+    const csv = '\ufeff' + [['Date', 'Category', 'EGP', 'Note'], ...state.items.map(i => [i.date, catName(i.cat), i.amt, i.note])].map(r => r.map(q).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `mazamizo-money-history-${todayISO()}.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  });
+
+  /* ---------- Init ---------- */
+  async function init() {
+    await loadState();
+    applyLang();
+    renderHome();
+    renderHistory();
+  }
+  init();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js?v=4').catch(() => {}); });
+}
+</script>
+</body>
+</html>
